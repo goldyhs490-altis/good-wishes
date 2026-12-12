@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Bhagya ❤️ — Under Our Night Sky</title>
+  <!-- Google Fonts for romantic & crisp bold typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --sky-top: #02040d;
+      --sky-mid: #080e24;
+      --sky-bottom: #111c3d;
+      --moon-core: #fffdf5;
+      --moon-mid: #fdf4d7;
+      --moon-edge: #f3dfa6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 25%, var(--sky-bottom) 0%, var(--sky-mid) 55%, var(--sky-top) 100%);
+      font-family: 'Poppins', sans-serif;
+      color: #ffffff;
+      user-select: none;
+    }
+
+    /* Starfield & Fireflies Canvas */
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Ambient Drifting Mist */
+    .mist-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(114, 146, 224, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 20%, rgba(255, 229, 168, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 50% 75%, rgba(62, 95, 173, 0.12) 0%, transparent 55%);
+      animation: mistDrift 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes mistDrift {
+      0% { transform: scale(1) translate(0, 0); opacity: 0.75; }
+      100% { transform: scale(1.08) translate(-1.5%, 1.5%); opacity: 1; }
+    }
+
+    /* Bottom Romantic Scenery Silhouette (Hills, Tree, Couple, Water Reflection) */
+    .scenery-wrapper {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 38vh;
+      min-height: 220px;
+      max-height: 360px;
+      z-index: 4;
+      pointer-events: none;
+      transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1), transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .scenery-wrapper.dimmed {
+      opacity: 0.25;
+      transform: translateY(18px);
+    }
+
+    .scenery-wrapper.finale-glow {
+      opacity: 0.88 !important;
+      transform: translateY(0) !important;
+      filter: drop-shadow(0 -8px 25px rgba(255, 195, 130, 0.28));
+    }
+
+    /* Interactive Moon Container */
+    .moon-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .moon {
+      position: absolute;
+      top: 16%;
+      left: 50%;
+      width: clamp(115px, 22vw, 155px);
+      height: clamp(115px, 22vw, 155px);
+      transform: translate(-50%, 0);
+      border-radius: 50%;
+      cursor: pointer;
+      pointer-events: auto;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.98) 0%, rgba(254, 249, 231, 0.96) 45%, rgba(247, 232, 188, 0.95) 82%, rgba(235, 211, 148, 0.95) 100%);
+      box-shadow:
+        0 0 25px 6px rgba(255, 250, 224, 0.85),
+        0 0 65px 22px rgba(255, 235, 168, 0.45),
+        0 0 130px 48px rgba(173, 200, 255, 0.22),
+        inset -12px -12px 26px rgba(212, 185, 118, 0.45);
+      transition:
+        top 1.7s cubic-bezier(0.22, 1, 0.36, 1),
+        width 1.7s cubic-bezier(0.22, 1, 0.36, 1),
+        height 1.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.7s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 1.7s ease;
+      animation: moonFloat 5.5s ease-in-out infinite;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .moon:hover:not(.expanded) {
+      box-shadow:
+        0 0 32px 10px rgba(255, 252, 232, 0.95),
+        0 0 85px 30px rgba(255, 236, 170, 0.62),
+        0 0 160px 60px rgba(173, 200, 255, 0.32),
+        inset -10px -10px 24px rgba(212, 185, 118, 0.4);
+    }
+
+    /* Subtle realistic lunar craters texture */
+    .moon-craters {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.32;
+      transition: opacity 1.5s ease;
+      background-image:
+        radial-gradient(circle at 26% 32%, rgba(196, 172, 116, 0.45) 0%, rgba(196, 172, 116, 0.15) 12%, transparent 14%),
+        radial-gradient(circle at 68% 26%, rgba(189, 164, 108, 0.35) 0%, rgba(189, 164, 108, 0.1) 16%, transparent 18%),
+        radial-gradient(circle at 72% 66%, rgba(196, 172, 116, 0.4) 0%, rgba(196, 172, 116, 0.12) 14%, transparent 16%),
+        radial-gradient(circle at 34% 72%, rgba(184, 159, 102, 0.35) 0%, transparent 11%),
+        radial-gradient(circle at 52% 48%, rgba(202, 178, 122, 0.25) 0%, transparent 20%);
+    }
+
+    @keyframes moonFloat {
+      0%, 100% { transform: translate(-50%, 0px); }
+      50% { transform: translate(-50%, -9px); }
+    }
+
+    /* Expanded Moon State (Centered & Large for crisp black text) */
+    .moon.expanded {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) !important;
+      animation: none;
+      cursor: default;
+      width: min(91vw, 540px);
+      height: min(91vw, 540px);
+      background:
+        radial-gradient(circle at 50% 45%, #ffffff 0%, #fffdf6 58%, #fcf3d9 86%, #f4e1b0 100%);
+      box-shadow:
+        0 0 40px 12px rgba(255, 252, 235, 0.92),
+        0 0 110px 38px rgba(255, 236, 175, 0.55),
+        0 0 210px 80px rgba(154, 187, 255, 0.28),
+        inset 0 0 38px rgba(227, 201, 138, 0.55);
+    }
+
+    .moon.expanded .moon-craters {
+      opacity: 0.14;
+    }
+
+    /* Message Container Inside the Expanded Moon */
+    .moon-message-box {
+      position: relative;
+      z-index: 5;
+      width: 82%;
+      height: 76%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease 0.8s;
+      padding: 8px 6px;
+    }
+
+    .moon.expanded .moon-message-box {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Lines Stack inside the Moon */
+    .lines-viewport {
+      width: 100%;
+      max-height: 100%;
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 4px;
+      scroll-behavior: smooth;
+    }
+
+    .lines-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Individual Bold Black Line Styling */
+    .love-line {
+      color: #000000 !important;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(0.92rem, 3.5vw, 1.18rem);
+      line-height: 1.42;
+      letter-spacing: -0.01em;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      animation: lineReveal 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      max-width: 96%;
+    }
+
+    .love-line.first-line {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.4rem, 5.2vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin-bottom: 2px;
+    }
+
+    .love-line.final-sign {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.3rem, 4.8vw, 1.65rem);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    @keyframes lineReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Grand Finale Keepsake Badge & Buttons Inside Moon */
+    .finale-card {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255, 245, 214, 0.72);
+      border: 1.5px solid rgba(180, 130, 50, 0.35);
+      box-shadow: 0 6px 20px rgba(180, 130, 50, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(16px) scale(0.95);
+      animation: lineReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      width: 100%;
+    }
+
+    .finale-badge-text {
+      color: #000000 !important;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: clamp(1.1rem, 4.1vw, 1.45rem);
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+
+    .finale-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .moon-action-btn {
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(0.75rem, 2.8vw, 0.85rem);
+      font-weight: 700;
+      color: #000000 !important;
+      background: linear-gradient(135deg, #ffe8a3 0%, #ffd1dc 100%);
+      border: 1.5px solid rgba(0, 0, 0, 0.18);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .moon-action-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .moon-action-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* "Click on the moon" Prompt */
+    .prompt-container {
+      position: fixed;
+      bottom: 6.5vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      text-align: center;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .prompt-container.hidden-prompt {
+      opacity: 0;
+      transform: translate(-50%, 14px);
+      pointer-events: none;
+    }
+
+    .prompt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 24px;
+      border-radius: 9999px;
+      background: rgba(11, 18, 43, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 238, 186, 0.35);
+      box-shadow: 0 0 24px rgba(255, 232, 163, 0.22);
+      animation: promptPulse 2.6s ease-in-out infinite;
+    }
+
+    .prompt-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.15rem, 4vw, 1.45rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #fff6db;
+      text-shadow: 0 0 12px rgba(255, 235, 173, 0.65);
+    }
+
+    @keyframes promptPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 20px rgba(255, 232, 163, 0.2);
+      }
+      50% {
+        transform: scale(1.04);
+        box-shadow: 0 0 32px rgba(255, 232, 163, 0.45);
+      }
+    }
+
+    /* Subtle Top Subtitle */
+    .top-dedication {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(0.95rem, 3vw, 1.15rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 243, 212, 0.72);
+      text-shadow: 0 0 10px rgba(255, 232, 163, 0.3);
+      pointer-events: none;
+      transition: opacity 1s ease;
+    }
+
+    .top-dedication.fade-out {
+      opacity: 0;
+    }
+
+    /* Floating Controls (Audio & Replay) */
+    .control-btn {
+      position: fixed;
+      z-index: 25;
+      background: rgba(13, 21, 48, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 236, 179, 0.3);
+      color: #fff5d6;
+      border-radius: 9999px;
+      padding: 9px 16px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .control-btn:hover {
+      background: rgba(25, 38, 82, 0.88);
+      border-color: rgba(255, 236, 179, 0.65);
+      transform: translateY(-1px);
+    }
+
+    #audioToggle {
+      top: 18px;
+      right: 18px;
+    }
+
+    #replayBtn {
+      bottom: 22px;
+      right: 22px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+    }
+
+    #replayBtn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Progress Dots subtly framing bottom of moon */
+    .progress-indicator {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      color: rgba(255, 242, 204, 0.65);
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+
+    .progress-indicator.active {
+      opacity: 1;
+    }
+
+    @media (max-width: 480px) {
+      .moon.expanded {
+        width: 93vw;
+        height: 93vw;
+      }
+      .moon-message-box {
+        width: 85%;
+        height: 78%;
+      }
+      .lines-viewport {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Twinkling Stars, Shooting Stars & Fireflies Canvas -->
+  <canvas id="skyCanvas"></canvas>
+
+  <!-- Soft Night Mist Layer -->
+  <div class="mist-layer"></div>
+
+  <!-- Subtle Header Dedication -->
+  <div id="topDedication" class="top-dedication">A Night Sky For Bhagya</div>
+
+  <!-- Sound Toggle Button -->
+  <button id="audioToggle" class="control-btn" aria-label="Toggle ambient melody">
+    <span id="audioIcon">🔇</span>
+    <span id="audioLabel">Music</span>
+  </button>
+
+  <!-- Interactive Moon & Text Container -->
+  <div class="moon-stage">
+    <div id="moon" class="moon" role="button" tabindex="0" aria-label="Click on the moon to read your message">
+      <div class="moon-craters"></div>
+      <div id="moonMessageBox" class="moon-message-box">
+        <div id="linesViewport" class="lines-viewport"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Romantic Scenic Landscape with Couple Sitting Together under a Tree by a Starlit Lake -->
+  <div id="sceneryWrapper" class="scenery-wrapper">
+    <svg viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" class="w-full h-full">
+      <defs>
+        <!-- Lake Water Gradient -->
+        <linearGradient id="lakeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0a132e" />
+          <stop offset="45%" stop-color="#060b1d" />
+          <stop offset="100%" stop-color="#02040a" />
+        </linearGradient>
+
+        <!-- Moon Reflection Shimmer on Lake -->
+        <radialGradient id="moonReflection" cx="50%" cy="22%" r="36%">
+          <stop offset="0%" stop-color="rgba(255, 244, 200, 0.34)" />
+          <stop offset="45%" stop-color="rgba(255, 232, 163, 0.12)" />
+          <stop offset="100%" stop-color="rgba(255, 232, 163, 0)" />
+        </radialGradient>
+
+        <!-- Distant Mountain Gradient -->
+        <linearGradient id="farHillGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0c1533" />
+          <stop offset="100%" stop-color="#060a1a" />
+        </linearGradient>
+
+        <!-- Foreground Hill Silhouette -->
+        <linearGradient id="nearHillGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#050814" />
+          <stop offset="100%" stop-color="#010206" />
+        </linearGradient>
+      </defs>
+
+      <!-- Distant Soft Mountains -->
+      <path d="M0,220 Q180,150 380,205 T780,190 T1160,205 T1440,175 L1440,260 L0,260 Z" fill="url(#farHillGrad)" opacity="0.85" />
+
+      <!-- Calm Lake Surface -->
+      <rect x="0" y="230" width="1440" height="130" fill="url(#lakeGrad)" />
+      <ellipse cx="720" cy="265" rx="220" ry="42" fill="url(#moonReflection)" />
+
+      <!-- Gentle Water Ripples -->
+      <g stroke="rgba(255, 241, 194, 0.22)" stroke-width="1.4" stroke-linecap="round">
+        <line x1="685" y1="248" x2="755" y2="248" />
+        <line x1="665" y1="258" x2="775" y2="258" opacity="0.75" />
+        <line x1="695" y1="269" x2="745" y2="269" opacity="0.6" />
+        <line x1="675" y1="281" x2="765" y2="281" opacity="0.4" />
+        <line x1="702" y1="294" x2="738" y2="294" opacity="0.25" />
+      </g>
+
+      <!-- Left Bank & Grassy Hill Where the Couple Sits -->
+      <path d="M0,210 Q240,195 490,235 Q610,255 680,295 L680,360 L0,360 Z" fill="url(#nearHillGrad)" />
+      <!-- Right Shoreline -->
+      <path d="M980,255 Q1210,215 1440,225 L1440,360 L980,360 Z" fill="url(#nearHillGrad)" />
+
+      <!-- Romantic Overhanging Tree on Left Hillside -->
+      <g fill="#03050d">
+        <!-- Trunk & Branches -->
+        <path d="M235,230 C232,190 225,155 245,120 C260,95 295,82 330,78 C300,88 272,102 262,126 C285,112 318,108 345,112 C312,116 284,124 264,142 C254,172 256,202 260,232 Z" />
+        <path d="M242,148 C215,125 180,118 150,124 C182,126 212,135 238,160 Z" />
+        <!-- Soft Leafy Canopy Clusters -->
+        <circle cx="245" cy="95" r="38" />
+        <circle cx="285" cy="88" r="34" />
+        <circle cx="325" cy="96" r="28" />
+        <circle cx="205" cy="105" r="32" />
+        <circle cx="172" cy="118" r="25" />
+        <circle cx="268" cy="72" r="30" />
+      </g>
+
+      <!-- Pine Trees on Far Right -->
+      <g fill="#03050d">
+        <polygon points="1290,155 1268,230 1312,230" />
+        <polygon points="1290,132 1272,195 1308,195" />
+        <polygon points="1345,168 1326,232 1364,232" />
+        <polygon points="1345,148 1330,200 1360,200" />
+      </g>
+
+      <!-- Couple Silhouette Sitting Together Gazing at the Moon -->
+      <g transform="translate(385, 194)" fill="#020308">
+        <!-- Boy (Asis) sitting slightly leaning in -->
+        <circle cx="16" cy="11" r="6.8" />
+        <path d="M8,20 C11,18 21,18 24,20 L27,36 L34,43 L28,46 L18,39 L9,39 Z" />
+        <!-- Girl (Bhagya) leaning her head softly toward his shoulder -->
+        <circle cx="29" cy="13.5" r="6.2" />
+        <!-- Flowing hair detail -->
+        <path d="M31,9 C37,10 39,18 37,26 C35,23 34,19 32,17 Z" />
+        <path d="M23,21 C26,19 33,19 35,22 L38,37 L44,43 L38,46 L29,39 L22,39 Z" />
+        <!-- Subtle warm heart glow between them -->
+        <circle cx="22.5" cy="8" r="1.8" fill="rgba(255, 224, 150, 0.55)" />
+        <!-- Couple Released Sky Lantern (Visible in Grand Finale) -->
+        <g id="coupleLantern" opacity="0" style="transition: opacity 1.5s ease;">
+          <rect x="20" y="-16" width="6" height="8" rx="1.5" fill="#ffcf70" />
+          <circle cx="23" cy="-12" r="9" fill="rgba(255, 200, 110, 0.35)" />
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Bottom Prompt: "Click on the moon" -->
+  <div id="promptContainer" class="prompt-container" role="button" tabindex="0">
+    <div class="prompt-pill">
+      <span style="font-size: 1.15rem;">🌙</span>
+      <span class="prompt-text">Click on the moon</span>
+    </div>
+  </div>
+
+  <!-- Line Counter Indicator -->
+  <div id="progressIndicator" class="progress-indicator"></div>
+
+  <!-- Replay Button -->
+  <button id="replayBtn" class="control-btn" aria-label="Replay message">
+    <span>↺</span>
+    <span>Replay</span>
+  </button>
+
+  <script>
+    /**
+     * Exact lines with expressive emojis to display sequentially inside the enlarged moon
+     * with a 5-second (5000ms) interval between each line.
+     */
+    const MESSAGE_LINES = [
+      "Hello bacha 🥺❤️",
+      "Parso vo din hai jiske liye tumne itni mehnat Kari hai 💪✨",
+      "Jiske liye itne rejection jhele 🥀😔",
+      "Itna wait Kiya ⏳💭",
+      "Itna kuch saha 🤍🫂",
+      "But see hume tumpe trust tha 🌟🤝",
+      "Ki tum kar logi 🔥💫",
+      "And dekho tumne kar liya 🎉🥳",
+      "I know yeh bas ek step hai 👣✨",
+      "Abhi poora rasta baki hai 🛤️🌌",
+      "But yaad rakhna zaruri hamesha first step lena hota hai 🚀💡",
+      "And tumne vo step lein liya 🏆👏",
+      "May God bless you with every happiness 🙏🌸",
+      "With everything you want 🌈✨",
+      "With everything you need 🍀💖",
+      "Thoda difficult rahega I know 🌧️🤔",
+      "I mean thoda zyada shayad 🌪️😅",
+      "But you can do this 💯🦁",
+      "Mein support ke liye hu yaha tumhare 🫶🛡️",
+      "Jaise bhi kar sakta hu vaise 🤗💞",
+      "And kabhi bhi heavy lage 🫂💗",
+      "I know tumhe long distance tang karega but remember 🌍💌",
+      "I am always by your side 👩‍❤️‍👨✨",
+      "And you are baby 🐣💕",
+      "And all the best for a new professional start 💼🌟",
+      "My baby 🥰👑",
+      "Love Forever my sweet heart ❤️♾️",
+      "Your baby Asis 💋🌹"
+    ];
+
+    const LINE_INTERVAL_MS = 5000; // 5 seconds gap between each line
+
+    // DOM Elements
+    const canvas = document.getElementById('skyCanvas');
+    const ctx = canvas.getContext('2d');
+    const moon = document.getElementById('moon');
+    const linesViewport = document.getElementById('linesViewport');
+    const promptContainer = document.getElementById('promptContainer');
+    const sceneryWrapper = document.getElementById('sceneryWrapper');
+    const topDedication = document.getElementById('topDedication');
+    const replayBtn = document.getElementById('replayBtn');
+    const progressIndicator = document.getElementById('progressIndicator');
+    const audioToggle = document.getElementById('audioToggle');
+    const audioIcon = document.getElementById('audioIcon');
+    const audioLabel = document.getElementById('audioLabel');
+    const coupleLantern = document.getElementById('coupleLantern');
+
+    // State
+    let isExpanded = false;
+    let isFinaleActive = false;
+    let lineTimers = [];
+    let currentLineIndex = 0;
+
+    /* ============================================================
+       1. CANVAS NIGHT SKY: STARS, FIREFLIES & GRAND FINALE EFFECTS
+       ============================================================ */
+    let width = 0;
+    let height = 0;
+    let stars = [];
+    let fireflies = [];
+    let shootingStars = [];
+    let moonSparkles = [];
+
+    // Grand Finale Particle Systems
+    let fireworks = [];
+    let fireworkParticles = [];
+    let skyLanterns = [];
+    let rosePetals = [];
+    let constellationProgress = 0;
+    let orbitAngle = 0;
+    let finaleFireworkTimer = null;
+    let coupleLanternOffset = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      initParticles();
+    }
+
+    function initParticles() {
+      const starCount = Math.min(240, Math.floor((width * height) / 5200));
+      stars = Array.from({ length: starCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * (height * 0.78),
+        radius: Math.random() * 1.65 + 0.35,
+        baseAlpha: Math.random() * 0.7 + 0.25,
+        twinkleSpeed: Math.random() * 0.025 + 0.008,
+        phase: Math.random() * Math.PI * 2,
+        tint: Math.random() > 0.82 ? '#ffe9b8' : (Math.random() > 0.7 ? '#cfe0ff' : '#ffffff')
+      }));
+
+      const fireflyCount = Math.min(26, Math.floor(width / 45));
+      fireflies = Array.from({ length: fireflyCount }, () => ({
+        x: Math.random() * width,
+        y: height * (0.64 + Math.random() * 0.28),
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.22,
+        radius: Math.random() * 2.1 + 1.2,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function spawnShootingStar() {
+      if (shootingStars.length < 2 && Math.random() < 0.008) {
+        const startX = Math.random() * width * 0.85;
+        const startY = Math.random() * height * 0.32;
+        const angle = (Math.PI / 6) + Math.random() * 0.25;
+        const speed = 7 + Math.random() * 5;
+        shootingStars.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          length: 75 + Math.random() * 65,
+          alpha: 1
+        });
+      }
+    }
+
+    function spawnMoonSparkle() {
+      if (!isExpanded) return;
+      if (moonSparkles.length < 36 && Math.random() < 0.35) {
+        const angle = Math.random() * Math.PI * 2;
+        const moonRadius = Math.min(width * 0.45, 270);
+        const dist = moonRadius * (0.94 + Math.random() * 0.22);
+        moonSparkles.push({
+          x: width / 2 + Math.cos(angle) * dist,
+          y: height / 2 + Math.sin(angle) * dist,
+          vx: Math.cos(angle) * (0.2 + Math.random() * 0.35),
+          vy: Math.sin(angle) * (0.2 + Math.random() * 0.35) - 0.2,
+          size: Math.random() * 2.4 + 1,
+          life: 1
+        });
+      }
+    }
+
+    // Launch a firework rocket aimed at (targetX, targetY) that explodes into a Heart
+    function launchHeartFirework(targetX, targetY) {
+      const startX = targetX + (Math.random() - 0.5) * 140;
+      const startY = height + 10;
+      const palettes = [
+        ['#ff6b9d', '#ffd166', '#ffffff'],
+        ['#ff4d8d', '#ff9ebb', '#ffe599'],
+        ['#ffd700', '#ff85a1', '#fff3b0']
+      ];
+      fireworks.push({
+        x: startX,
+        y: startY,
+        targetX: targetX,
+        targetY: targetY,
+        speed: 0.045 + Math.random() * 0.015,
+        palette: palettes[Math.floor(Math.random() * palettes.length)],
+        trail: []
+      });
+    }
+
+    function explodeIntoHeart(cx, cy, palette) {
+      const count = 64;
+      const scale = Math.min(width, height) * 0.0085 + 3.2;
+      for (let i = 0; i < count; i++) {
+        const t = (Math.PI * 2 * i) / count;
+        // Parametric heart curve
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        const speedJitter = 0.92 + Math.random() * 0.18;
+        fireworkParticles.push({
+          x: cx,
+          y: cy,
+          vx: (hx * scale * 0.032) * speedJitter,
+          vy: (hy * scale * 0.032) * speedJitter,
+          color: palette[i % palette.length],
+          alpha: 1,
+          decay: 0.011 + Math.random() * 0.006,
+          size: 2.2 + Math.random() * 1.4
+        });
+      }
+    }
+
+    function spawnSkyLantern(customX) {
+      skyLanterns.push({
+        x: customX !== undefined ? customX : width * (0.08 + Math.random() * 0.84),
+        y: height * (0.78 + Math.random() * 0.16),
+        vy: -(0.45 + Math.random() * 0.55),
+        swayPhase: Math.random() * Math.PI * 2,
+        swaySpeed: 0.015 + Math.random() * 0.015,
+        scale: 0.75 + Math.random() * 0.55,
+        alpha: 0
+      });
+    }
+
+    function spawnRosePetal() {
+      rosePetals.push({
+        x: Math.random() * width,
+        y: -20,
+        vx: (Math.random() - 0.5) * 1.1,
+        vy: 0.8 + Math.random() * 1.1,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.05,
+        size: 5 + Math.random() * 5,
+        alpha: 0.75 + Math.random() * 0.25
+      });
+    }
+
+    function drawConstellationHeart() {
+      if (constellationProgress <= 0) return;
+      const cx = width / 2;
+      const cy = height / 2;
+      const moonRadius = Math.min(width * 0.455, 270);
+      const heartScale = (moonRadius * 1.18) / 16;
+      const points = [];
+      const totalPts = 28;
+
+      for (let i = 0; i <= totalPts; i++) {
+        const t = (Math.PI * 2 * i) / totalPts;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        points.push({
+          x: cx + hx * heartScale,
+          y: cy + hy * heartScale - 8
+        });
+      }
+
+      const visibleCount = Math.floor(points.length * constellationProgress);
+      if (visibleCount < 2) return;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < visibleCount; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.strokeStyle = 'rgba(255, 224, 140, 0.42)';
+      ctx.lineWidth = 1.4;
+      ctx.shadowColor = 'rgba(255, 215, 110, 0.8)';
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+
+      // Star nodes along the constellation heart
+      for (let i = 0; i < visibleCount; i++) {
+        ctx.beginPath();
+        ctx.arc(points[i].x, points[i].y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff5cc';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawOrbitingShootingStar() {
+      if (!isFinaleActive) return;
+      orbitAngle += 0.025;
+      const cx = width / 2;
+      const cy = height / 2;
+      const r = Math.min(width * 0.46, 275) + 14;
+
+      ctx.save();
+      for (let i = 0; i < 18; i++) {
+        const a = orbitAngle - i * 0.045;
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        const alpha = (1 - i / 18) * 0.85;
+        ctx.beginPath();
+        ctx.arc(px, py, (1 - i / 18) * 3.2 + 0.6, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 240, 185, ${alpha})`;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function animateSky() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw Twinkling Stars
+      for (const s of stars) {
+        s.phase += s.twinkleSpeed;
+        const alpha = Math.max(0.1, Math.min(1, s.baseAlpha + Math.sin(s.phase) * 0.32));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fillStyle = s.tint;
+        ctx.globalAlpha = alpha;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Grand Finale: Constellation Heart & Orbiting Shooting Star
+      if (isFinaleActive) {
+        if (constellationProgress < 1) {
+          constellationProgress = Math.min(1, constellationProgress + 0.008);
+        }
+        drawConstellationHeart();
+        drawOrbitingShootingStar();
+
+        // Gently lift the couple's released lantern in the SVG scenery
+        if (coupleLantern && coupleLanternOffset > -135) {
+          coupleLanternOffset -= 0.25;
+          coupleLantern.setAttribute('transform', `translate(0, ${coupleLanternOffset})`);
+        }
+      }
+
+      // Shooting Stars
+      spawnShootingStar();
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.alpha -= 0.016;
+
+        if (st.alpha <= 0) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+
+        const tailX = st.x - st.vx * (st.length / 8);
+        const tailY = st.y - st.vy * (st.length / 8);
+        const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(255, 250, 230, ${st.alpha})`);
+        grad.addColorStop(1, 'rgba(255, 250, 230, 0)');
+
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      // Glowing Fireflies near hillside & water
+      for (const f of fireflies) {
+        f.x += f.vx;
+        f.y += f.vy;
+        f.phase += 0.04;
+
+        if (f.x < 0) f.x = width;
+        if (f.x > width) f.x = 0;
+        if (f.y < height * 0.58 || f.y > height * 0.94) f.vy *= -1;
+
+        const glow = 0.35 + Math.sin(f.phase) * 0.45;
+        if (glow > 0.05) {
+          const rGrad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.radius * 4.5);
+          rGrad.addColorStop(0, `rgba(255, 236, 153, ${glow})`);
+          rGrad.addColorStop(1, 'rgba(255, 236, 153, 0)');
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.radius * 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = rGrad;
+          ctx.fill();
+        }
+      }
+
+      // Magic Golden Sparkles orbiting the enlarged moon
+      spawnMoonSparkle();
+      for (let i = moonSparkles.length - 1; i >= 0; i--) {
+        const sp = moonSparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= 0.012;
+        if (sp.life <= 0) {
+          moonSparkles.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 245, 200, ${sp.life * 0.85})`;
+        ctx.fill();
+      }
+
+      // Grand Finale: Floating Sky Lanterns
+      if (isFinaleActive && skyLanterns.length < 18 && Math.random() < 0.03) {
+        spawnSkyLantern();
+      }
+      for (let i = skyLanterns.length - 1; i >= 0; i--) {
+        const l = skyLanterns[i];
+        l.y += l.vy;
+        l.swayPhase += l.swaySpeed;
+        l.x += Math.sin(l.swayPhase) * 0.45;
+        if (l.y > height * 0.15) {
+          l.alpha = Math.min(0.92, l.alpha + 0.015);
+        } else {
+          l.alpha -= 0.012;
+        }
+        if (l.y < -40 || l.alpha <= 0) {
+          skyLanterns.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(l.x, l.y);
+        ctx.scale(l.scale, l.scale);
+        ctx.globalAlpha = l.alpha;
+
+        // Outer warm lantern halo
+        const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 24);
+        halo.addColorStop(0, 'rgba(255, 215, 130, 0.75)');
+        halo.addColorStop(1, 'rgba(255, 150, 70, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lantern paper body
+        ctx.fillStyle = '#ffcf75';
+        ctx.beginPath();
+        ctx.roundRect(-7, -10, 14, 18, 4);
+        ctx.fill();
+
+        // Inner bright flame core
+        ctx.fillStyle = '#fff9db';
+        ctx.beginPath();
+        ctx.arc(0, 2, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Grand Finale: Heart Fireworks Rockets
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i];
+        fw.trail.push({ x: fw.x, y: fw.y });
+        if (fw.trail.length > 8) fw.trail.shift();
+
+        fw.x += (fw.targetX - fw.x) * fw.speed;
+        fw.y += (fw.targetY - fw.y) * fw.speed;
+
+        for (let t = 0; t < fw.trail.length; t++) {
+          const pt = fw.trail[t];
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, (t / fw.trail.length) * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 224, 150, ${t / fw.trail.length})`;
+          ctx.fill();
+        }
+
+        if (Math.hypot(fw.targetX - fw.x, fw.targetY - fw.y) < 14) {
+          explodeIntoHeart(fw.x, fw.y, fw.palette);
+          fireworks.splice(i, 1);
+        }
+      }
+
+      // Grand Finale: Heart Fireworks Particles
+      for (let i = fireworkParticles.length - 1; i >= 0; i--) {
+        const p = fireworkParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.018; // gentle gravity
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fireworkParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Grand Finale: Drifting Rose Petals
+      if (isFinaleActive && rosePetals.length < 28 && Math.random() < 0.08) {
+        spawnRosePetal();
+      }
+      for (let i = rosePetals.length - 1; i >= 0; i--) {
+        const rp = rosePetals[i];
+        rp.x += rp.vx + Math.sin(rp.rotation) * 0.4;
+        rp.y += rp.vy;
+        rp.rotation += rp.rotSpeed;
+
+        if (rp.y > height + 20) {
+          rosePetals.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(rp.x, rp.y);
+        ctx.rotate(rp.rotation);
+        ctx.globalAlpha = rp.alpha;
+        ctx.fillStyle = '#ff6b95';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rp.size, rp.size * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animateSky);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    animateSky();
+
+    /* ============================================================
+       2. GENTLE ROMANTIC AMBIENT PIANO/CHIME SYNTH (WEB AUDIO API)
+       ============================================================ */
+    let audioCtx = null;
+    let isAudioPlaying = false;
+    let melodyInterval = null;
+
+    // Warm romantic pentatonic/major-7th arpeggio notes (Hz)
+    const ROMANTIC_NOTES = [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63];
+    let noteStep = 0;
+
+    function playSoftNote(freq) {
+      if (!audioCtx || !isAudioPlaying) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.045, now + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 2.7);
+      } catch (e) {
+        // Ignore audio context restrictions if blocked
+      }
+    }
+
+    function startAmbientMusic() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        isAudioPlaying = true;
+        audioIcon.textContent = '🎵';
+        audioLabel.textContent = 'Playing';
+
+        if (!melodyInterval) {
+          playSoftNote(ROMANTIC_NOTES[noteStep % ROMANTIC_NOTES.length]);
+          noteStep++;
+          melodyInterval = setInterval(() => {
+            if (isAudioPlaying) {
+              playSoftNote(ROMANTIC_NOTES[noteStep % ROMANTIC_NOTES.length]);
+              noteStep++;
+            }
+          }, 1450);
+        }
+      } catch (e) {
+        // Fallback silently
+      }
+    }
+
+    function stopAmbientMusic() {
+      isAudioPlaying = false;
+      audioIcon.textContent = '🔇';
+      audioLabel.textContent = 'Music';
+    }
+
+    audioToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isAudioPlaying) {
+        stopAmbientMusic();
+      } else {
+        startAmbientMusic();
+      }
+    });
+
+    /* ============================================================
+       3. MOON EXPANSION & LINE-BY-LINE REVEAL SEQUENCE (5 SEC GAP)
+       ============================================================ */
+    function clearAllTimers() {
+      lineTimers.forEach((id) => clearTimeout(id));
+      lineTimers = [];
+      if (finaleFireworkTimer) {
+        clearInterval(finaleFireworkTimer);
+        finaleFireworkTimer = null;
+      }
+    }
+
+    function launchFireworkSalvo() {
+      const spots = [
+        { x: width * 0.22, y: height * 0.24 },
+        { x: width * 0.78, y: height * 0.22 },
+        { x: width * 0.16, y: height * 0.52 },
+        { x: width * 0.84, y: height * 0.50 }
+      ];
+      spots.forEach((spot, idx) => {
+        setTimeout(() => launchHeartFirework(spot.x, spot.y), idx * 320);
+      });
+    }
+
+    function triggerGrandFinale() {
+      if (isFinaleActive) return;
+      isFinaleActive = true;
+      constellationProgress = 0.02;
+
+      // Illuminate the romantic couple scenery & release their lantern
+      sceneryWrapper.classList.remove('dimmed');
+      sceneryWrapper.classList.add('finale-glow');
+      if (coupleLantern) {
+        coupleLantern.setAttribute('opacity', '1');
+      }
+
+      // Spawn initial batch of rising sky lanterns & rose petals
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => spawnSkyLantern(), i * 250);
+      }
+      for (let i = 0; i < 14; i++) {
+        spawnRosePetal();
+      }
+
+      // Launch synchronized heart fireworks around the moon
+      launchFireworkSalvo();
+      finaleFireworkTimer = setInterval(() => {
+        if (isFinaleActive) {
+          const rx = Math.random() > 0.5 ? width * (0.12 + Math.random() * 0.2) : width * (0.68 + Math.random() * 0.2);
+          const ry = height * (0.16 + Math.random() * 0.38);
+          launchHeartFirework(rx, ry);
+        }
+      }, 2400);
+
+      // Show Keepsake Finale Badge & Interactive Buttons inside the Moon in bold black
+      progressIndicator.textContent = 'Forever & Always ❤️';
+      const finaleCard = document.createElement('div');
+      finaleCard.className = 'finale-card';
+      finaleCard.innerHTML = `
+        <div class="finale-badge-text">Forever &amp; Always — Asis ❤️ Bhagya ✨</div>
+        <div class="finale-actions">
+          <button type="button" id="sendHeartBtn" class="moon-action-btn">Send a Heart ❤️</button>
+          <button type="button" id="moonReplayBtn" class="moon-action-btn">Replay Message ↻</button>
+        </div>
+      `;
+      linesViewport.appendChild(finaleCard);
+      linesViewport.scrollTop = linesViewport.scrollHeight;
+
+      const sendHeartBtn = document.getElementById('sendHeartBtn');
+      const moonReplayBtn = document.getElementById('moonReplayBtn');
+
+      if (sendHeartBtn) {
+        sendHeartBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          launchFireworkSalvo();
+          spawnSkyLantern(width * (0.2 + Math.random() * 0.6));
+          spawnSkyLantern(width * (0.2 + Math.random() * 0.6));
+          for (let i = 0; i < 8; i++) spawnRosePetal();
+        });
+      }
+
+      if (moonReplayBtn) {
+        moonReplayBtn.addEventListener('click', replaySequence);
+      }
+    }
+
+    function renderNextLine(index) {
+      if (index >= MESSAGE_LINES.length) {
+        triggerGrandFinale();
+        return;
+      }
+
+      currentLineIndex = index;
+      progressIndicator.textContent = `${index + 1} / ${MESSAGE_LINES.length}`;
+
+      // Keep the visible window inside the moon clean and centered:
+      // Show up to 4 recent lines together so they never crowd or clip out of the circle.
+      const MAX_VISIBLE_LINES = 4;
+      while (linesViewport.children.length >= MAX_VISIBLE_LINES) {
+        linesViewport.removeChild(linesViewport.firstChild);
+      }
+
+      const lineEl = document.createElement('p');
+      lineEl.className = 'love-line';
+      if (index === 0) lineEl.classList.add('first-line');
+      if (index >= MESSAGE_LINES.length - 2) lineEl.classList.add('final-sign');
+      lineEl.textContent = MESSAGE_LINES[index];
+
+      linesViewport.appendChild(lineEl);
+      linesViewport.scrollTop = linesViewport.scrollHeight;
+
+      // Schedule the next line after exactly 5 seconds (5000ms)
+      if (index + 1 < MESSAGE_LINES.length) {
+        const timerId = setTimeout(() => {
+          renderNextLine(index + 1);
+        }, LINE_INTERVAL_MS);
+        lineTimers.push(timerId);
+      } else {
+        // After the final line finishes its 5-second display, launch the Grand Finale!
+        const finaleTimer = setTimeout(() => {
+          triggerGrandFinale();
+        }, LINE_INTERVAL_MS);
+        lineTimers.push(finaleTimer);
+      }
+    }
+
+    function triggerMoonExperience() {
+      if (isExpanded) return;
+      isExpanded = true;
+
+      // Start gentle background melody on user interaction
+      if (!isAudioPlaying) {
+        startAmbientMusic();
+      }
+
+      // Hide prompt & dim scenery smoothly
+      promptContainer.classList.add('hidden-prompt');
+      sceneryWrapper.classList.add('dimmed');
+      topDedication.classList.add('fade-out');
+
+      // Expand & move moon to center
+      moon.classList.add('expanded');
+      moon.setAttribute('aria-label', 'Message inside the moon');
+
+      // Begin showing the lines once the moon finishes moving to center (~1.3s)
+      const startTimer = setTimeout(() => {
+        progressIndicator.classList.add('active');
+        renderNextLine(0);
+      }, 1350);
+      lineTimers.push(startTimer);
+    }
+
+    function replaySequence(e) {
+      if (e) e.stopPropagation();
+      clearAllTimers();
+      isFinaleActive = false;
+      constellationProgress = 0;
+      coupleLanternOffset = 0;
+      fireworks = [];
+      fireworkParticles = [];
+      skyLanterns = [];
+      rosePetals = [];
+
+      sceneryWrapper.classList.remove('finale-glow');
+      sceneryWrapper.classList.add('dimmed');
+      if (coupleLantern) {
+        coupleLantern.setAttribute('opacity', '0');
+        coupleLantern.setAttribute('transform', 'translate(0, 0)');
+      }
+
+      linesViewport.innerHTML = '';
+      replayBtn.classList.remove('visible');
+      progressIndicator.classList.add('active');
+      renderNextLine(0);
+    }
+
+    // Event Listeners for Moon Click, Prompt Click & Keyboard Accessibility
+    moon.addEventListener('click', triggerMoonExperience);
+    promptContainer.addEventListener('click', triggerMoonExperience);
+
+    moon.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerMoonExperience();
+      }
+    });
+
+    promptContainer.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerMoonExperience();
+      }
+    });
+
+    replayBtn.addEventListener('click', replaySequence);
+  </script>
+</body>
+</html>
